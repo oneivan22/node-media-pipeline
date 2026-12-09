@@ -34,7 +34,7 @@ function createWatermarkSvg(text, width, height) {
 }
 
 async function processImage(buffer, options = {}) {
-  const format = options.format || detectImageFormat(buffer);
+  const format = detectImageFormat(buffer);
 
   if (!format) {
     const error = new Error("Файл не является допустимым изображением");
@@ -45,8 +45,6 @@ async function processImage(buffer, options = {}) {
   const id = crypto.randomUUID();
   const quality = Math.min(95, Math.max(30, Number(options.quality) || 80));
   const watermarkText = String(options.watermarkText || "").trim().slice(0, 30);
-
-  await fs.promises.mkdir(UPLOADS_DIR, { recursive: true });
 
   try {
     await sharp(buffer).rotate().metadata();
@@ -116,9 +114,6 @@ async function processImage(buffer, options = {}) {
     height,
     thumbUrl: "/uploads/" + id + "-thumb.webp",
     fullUrl: "/uploads/" + id + "-full.webp",
-    watermark: watermarkText,
-    quality,
-    createdAt: new Date().toISOString(),
   };
 }
 

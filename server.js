@@ -24,7 +24,6 @@ const upload = multer({
 
 app.use(express.static(publicDir));
 app.use("/uploads", express.static(uploadsDir));
-app.use(express.json());
 
 async function readImages() {
   try {
@@ -55,7 +54,6 @@ app.post("/api/images", upload.single("image"), async (req, res, next) => {
     }
 
     const image = await processImage(req.file.buffer, {
-      format,
       watermarkText: req.body.watermark,
       quality: req.body.quality,
     });
@@ -106,10 +104,6 @@ app.delete("/api/images/:id", async (req, res, next) => {
   }
 });
 
-app.use((req, res) => {
-  res.status(404).json({ error: "Маршрут не найден" });
-});
-
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
     if (error.code === "LIMIT_FILE_SIZE") {
@@ -119,15 +113,12 @@ app.use((error, req, res, next) => {
     return res.status(400).json({ error: "Ошибка загрузки: " + error.code });
   }
 
-  const status = error.status || 500;
-
-  if (status === 500) {
-    console.error(error);
+  if (error.status === 400) {
+    return res.status(400).json({ error: error.message });
   }
 
-  res.status(status).json({
-    error: error.message || "Внутренняя ошибка сервера",
-  });
+  console.error(error);
+  res.status(500).json({ error: "Внутренняя ошибка сервера" });
 });
 
 app.listen(PORT, () => {
